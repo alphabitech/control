@@ -5,7 +5,7 @@
  *
  * Everything a customer sees or changes is resolved from the logged-in user
  * through the core portal identity (User → Customer Contact → Customer, see
- * loopar/core/auth/customer-scope.js); nothing here trusts a customer name
+ * loopar/core/auth/portal-scope.js); nothing here trusts a customer name
  * sent by the client.
  *
  *   Billing   → Stripe is the source of truth (subscriptions are read live).
@@ -14,12 +14,9 @@
  */
 
 import { loopar, tenant, requirePortalIdentity, portalIdentity, Op, tenantUserUsage, getTenantInstance } from 'loopar';
-import { ensureCustomerContact, grantPortalAccess as grantContactAccess, customerContacts } from '../../../loopar/modules/crm/portal-access.js';
 import { stripeClient as billingClient, stripeMode, stripeClientFor } from '../../../loopar/modules/stripe/stripe-accounts.js';
-import jwt from 'jsonwebtoken';
-import crypto from 'node:crypto';
 import { controlPlaneBaseUrlFromReq } from './portal-link-issuer.js';
-import { completeLogin } from '../../../loopar/modules/auth/controllers/auth/mfa.js';
+import { signInLink } from '../../../loopar/modules/auth/controllers/auth/sign-in-link.js';
 import { settings as mailSettings, DOMAIN, MAILBOX, ALIAS, splitAddress, remoteMailboxes } from '../mail-hosting/mail-service.js';
 import { stripeIdOf, setStripeId } from './stripe-customer.js';
 import { getDomainSuffix } from './provisioning.js';
@@ -30,7 +27,6 @@ export const PAGE_PATH = `/portal/${encodeURIComponent(PAGE)}/view`;
 /** Stripe statuses where the service is running (past_due: Stripe is still retrying). */
 export const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due']);
 
-const ACTIVATION_PURPOSE = 'portal-activation';
 const ACTIVATION_TTL = '7d';
 const PRODUCT_TTL_MS = 5 * 60 * 1000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,7 +34,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Throws a user-facing error. */
 export const fail = (message, code = 400) => loopar.throw({ code, title: 'Account', message });
 
-const hashToken = (raw) => crypto.createHash('sha256').update(raw).digest('hex');
 const iso = (seconds) => (seconds ? new Date(seconds * 1000).toISOString() : null);
 
 /* ------------------------------------------------------------------ */
@@ -203,14 +198,14 @@ export function subscriptionOfTenant(subs, tenantName) {
 export async function nonCustomerVisitor() {
   const user = loopar.auth.user();
   if (!user) return null;
-  const { customers } = await portalIdentity(user);
+  const { subjects: customers } = await portalIdentity(user);
   if (customers.length) return null;
   const row = await loopar.db.getRow('User', user, ['name', 'user_type']);
   return { not_customer: true, operator: String(row?.user_type || 'System') !== 'Web', user };
 }
 
 export async function currentCustomer() {
-  const { customers } = await requirePortalIdentity({ message: 'Your user is not linked to a customer account yet. Please contact support.' });
+  const { subjects: customers } = await requirePortalIdentity({ message: 'Your user is not linked to a customer account yet. Please contact support.' });
   const rows = await loopar.db.getAll('Customer', ['name', 'email'], { name: { [Op.in]: [...customers] } });
   if (!rows.length) fail('Your user is not linked to a customer account yet. Please contact support.', 403);
   for (const row of rows) row.stripe_customer_id = await stripeIdOf(row.name);
@@ -314,45 +309,9 @@ export async function ownedAlias(customer, address) {
 /* Portal access (operator side)                                       */
 /* ------------------------------------------------------------------ */
 
-/** Signed one-use link that signs the customer in to the portal. */
+/** One-use sign-in link (core auth sign-in-link.js) that opens the customer's account page. */
 async function activationUrl(userName, req) {
-  const raw = jwt.sign({ sub: userName, purpose: ACTIVATION_PURPOSE, jti: crypto.randomUUID() }, loopar.jwtSecret, { expiresIn: ACTIVATION_TTL });
-  // Same slot as a password-reset link: the newest email is the only one that works.
-  await loopar.db.updateRow('User', userName, { reset_password_token: hashToken(raw) });
-  return `${baseUrl(req)}/portal/${encodeURIComponent(PAGE)}/activate?token=${encodeURIComponent(raw)}`;
-}
-
-/**
- * Validates an activation link and consumes it. Returns the User row to
- * sign in, or null when the link is invalid, expired or already used.
- */
-export async function consumeActivation(raw) {
-  let payload;
-  try {
-    payload = jwt.verify(String(raw || ''), loopar.jwtSecret);
-  } catch {
-    return null;
-  }
-  if (payload?.purpose !== ACTIVATION_PURPOSE || !payload.sub) return null;
-  const user = await loopar.db.getRow('User', payload.sub, ['name', 'email', 'user_type', 'disabled', 'reset_password_token']);
-  if (!user || [1, '1', true].includes(user.disabled) || user.reset_password_token !== hashToken(raw)) return null;
-  await loopar.db.updateRow('User', user.name, { reset_password_token: null });
-  return user;
-}
-
-/**
- * Opens a session from an activation link. Returns the page to land on:
- * the portal, the second-factor step, or the login page when the link is
- * no longer valid.
- */
-export async function signInWithActivation(raw) {
-  const user = await consumeActivation(raw);
-  const login = `/auth/login?redirect=${encodeURIComponent(PAGE_PATH)}`;
-  if (!user) return login;
-  const result = await completeLogin(user, { landing: PAGE_PATH });
-  if (result.mfa_required) return '/auth/login?mfa=1';
-  if (result.mfa_locked || !result.session) return login;
-  return PAGE_PATH;
+  return await signInLink(userName, { landing: PAGE_PATH, once: true, ttl: ACTIVATION_TTL, origin: baseUrl(req) });
 }
 
 async function sendInvitationEmail({ to, url, firstTime }) {
@@ -386,6 +345,7 @@ export async function grantPortalAccess(customerName, { req = null, sendEmail = 
   const email = String(customer.email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) fail('The customer needs a valid email to access the portal.');
 
+  const { ensureCustomerContact, grantPortalAccess: grantContactAccess } = await loopar.api('Customer Contact');
   const contact = await ensureCustomerContact(customer.name, { email, full_name: customer.customer_name || email });
   // Nobody knows the password: the customer signs in with the emailed link and chooses one.
   const { user: userName, created } = await grantContactAccess(contact, { password: 'unknown' });
@@ -406,6 +366,7 @@ export async function grantPortalAccess(customerName, { req = null, sendEmail = 
 export function grantPortalAccessQuietly(customerName, opts = {}) {
   if (!customerName) return;
   (async () => {
+    const { customerContacts } = await loopar.api('Customer Contact');
     const contacts = await customerContacts(customerName);
     if (contacts.length) {
       const linked = await loopar.db.getAll('Customer Contact', ['name'], { name: { [Op.in]: contacts.map((c) => c.contact) }, user: { [Op.ne]: null } });

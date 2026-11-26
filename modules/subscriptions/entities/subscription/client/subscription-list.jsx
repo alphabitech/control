@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { ListLayout } from '@loopar/list';
-import { Button } from '@cn/components/ui/button';
 import { Plus, Mail } from 'lucide-react';
 import CreateForExistingModal from './create-for-existing-modal';
 import ResendActivationModal from './resend-activation-modal';
@@ -21,18 +20,8 @@ export default function SubscriptionList() {
   const [resendModalOpen, setResendModalOpen] = useState(false);
 
   const actions = {
-    newForExistingTenant: (
-      <Button key="newForExistingTenant" onClick={() => setCreateModalOpen(true)} size="sm">
-        <Plus className="h-4 w-4 mr-1" />
-        New for existing tenant
-      </Button>
-    ),
-    resendActivation: (
-      <Button key="resendActivation" onClick={() => setResendModalOpen(true)} size="sm" variant="outline">
-        <Mail className="h-4 w-4 mr-1" />
-        Resend activation email
-      </Button>
-    ),
+    newForExistingTenant: { label: 'New for existing tenant', icon: Plus, onClick: () => setCreateModalOpen(true) },
+    resendActivation: { label: 'Resend activation email', icon: Mail, onClick: () => setResendModalOpen(true) },
   };
 
   return (

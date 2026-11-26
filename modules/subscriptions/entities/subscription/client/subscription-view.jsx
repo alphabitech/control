@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import loopar from 'loopar';
 import { FormLayout } from '@loopar/form';
 import { useActions, useDocument } from '@loopar/document';
-import { Button } from '@cn/components/ui/button';
 import { Link2, Send } from 'lucide-react';
 
 const portalAccess = (name, send) => new Promise((resolve, reject) => {
@@ -50,8 +49,8 @@ export default function SubscriptionView() {
   };
 
   useActions(Document.isNew || !customer ? {} : {
-    portal_invite: <Button key="portal_invite" variant="secondary" onClick={(e) => { e.preventDefault(); sendInvitation(); }}><Send className="w-4 h-4 mr-1" />Email portal invitation</Button>,
-    portal_link: <Button key="portal_link" variant="secondary" onClick={(e) => { e.preventDefault(); getLink().catch(() => {}); }}><Link2 className="w-4 h-4 mr-1" />Get portal link</Button>,
+    portal_invite: { label: 'Email portal invitation', icon: Send, onClick: (e) => { e.preventDefault(); sendInvitation(); } },
+    portal_link: { label: 'Get portal link', icon: Link2, onClick: (e) => { e.preventDefault(); getLink().catch(() => {}); } },
   });
 
   return <FormLayout />;

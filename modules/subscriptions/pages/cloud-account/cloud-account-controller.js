@@ -4,7 +4,7 @@ import { PageController, loopar } from 'loopar';
 import {
   fail, pageUrl, stripeClient, stripeCustomerId, customerSubscriptions, subscriptionOfTenant,
   currentCustomer, nonCustomerVisitor, customerTenantNames, siteOf, mailboxIsActive, domainAllowance,
-  ownedDomain, ownedMailbox, ownedAlias, signInWithActivation, setOwnPassword,
+  ownedDomain, ownedMailbox, ownedAlias, setOwnPassword,
 } from '../../account-service.js';
 import {
   DOMAIN, MAILBOX, ALIAS, input, truthy, settings as mailSettings, remoteMailboxes, remoteAliases,
@@ -34,11 +34,6 @@ export default class CloudAccountController extends PageController {
 
   constructor(props) {
     super(props);
-  }
-
-  /** GET /portal/Cloud Account/activate?token= — the emailed one-use sign-in link. */
-  async publicActionActivate() {
-    return this.redirect(await signInWithActivation(this.query?.token), { hard: true });
   }
 
   /* ---------------------------------------------------------------- */

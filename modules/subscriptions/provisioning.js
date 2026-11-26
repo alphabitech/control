@@ -356,6 +356,13 @@ export async function provisionTenant(subscriptionName) {
     await installTenant({
       domain,
       token: installToken,
+      // The install is a background job in the new tenant: its percent and
+      // current step reach the signup page under the same step.
+      onProgress: (job) => emitProgress(subscriptionName, 'installing-loopar', {
+        domain,
+        percent: job.percent ?? null,
+        detail: job.step || null,
+      }),
       payload: {
         email:            customerEmail || '',
         company:          tenantName,

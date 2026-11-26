@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import loopar from 'loopar';
 import { FormLayout } from '@loopar/form';
 import { useActions, useDocument } from '@loopar/document';
-import { Button } from '@cn/components/ui/button';
 import { Rocket } from 'lucide-react';
 
 const publish = (name) => new Promise((resolve, reject) => {
@@ -32,7 +31,7 @@ export default function PlanForm() {
   );
 
   useActions(isTest ? {
-    plan_publish: <Button key="plan_publish" variant="secondary" onClick={(e) => { e.preventDefault(); toLive(); }}><Rocket className="w-4 h-4 mr-1" />Publish to live</Button>,
+    plan_publish: { label: 'Publish to live', icon: Rocket, onClick: (e) => { e.preventDefault(); toLive(); } },
   } : {});
 
   return (

@@ -96,6 +96,8 @@ export default function SignupSuccess({
   const [emailFailed, setEmailFailed] = useState(false);
   const [workspaceUrl, setWorkspaceUrl] = useState(null);
   const [tenantName, setTenantName] = useState(null);
+  // The workspace install is a job: its percent and current step (realtime only).
+  const [installDetail, setInstallDetail] = useState(null);
 
   // Apply a single backend event (whether from realtime or polling) to local
   // state. Idempotent — replay-safe — so we can call it from both sources
@@ -115,6 +117,9 @@ export default function SignupSuccess({
       setEmailFailed(true);
     } else if (evt.step) {
       setCurrentStep(evt.step);
+      if (evt.step === "installing-loopar" && (evt.percent != null || evt.detail)) {
+        setInstallDetail({ percent: evt.percent, detail: evt.detail });
+      }
     }
   }, []);
 
@@ -259,7 +264,14 @@ export default function SignupSuccess({
             <p className="text-sm text-muted-foreground mb-4">{subtitle}</p>
             <div className="divide-y divide-border">
               {KNOWN_STEPS.map((s, i) => (
-                <StepRow key={s.id} step={s} state={stepStates[i]} />
+                <StepRow
+                  key={s.id}
+                  step={s}
+                  state={stepStates[i]}
+                  message={s.id === "installing-loopar" && stepStates[i] === "active" && installDetail
+                    ? [installDetail.percent != null ? `${installDetail.percent}%` : null, installDetail.detail].filter(Boolean).join(" · ")
+                    : null}
+                />
               ))}
             </div>
           </>

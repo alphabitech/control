@@ -1,7 +1,10 @@
 {
   "App": {
     "name": "control",
-    "version": "0.0.66"
+    "version": "0.0.67",
+    "requires": [
+      "erp"
+    ]
   },
   "documents": {
     "Builder:Desk Page Builder": {
@@ -16,7 +19,7 @@
     "App:control": {
       "name": "control",
       "description": "Loopar Cloud — websites, business email and business tools",
-      "version": "0.0.66",
+      "version": "0.0.67",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Cloud",
       "is_template": 0,
@@ -152,7 +155,8 @@
           "label": "Get started"
         }
       ],
-      "theme": "{\"theme\":\"custom\",\"darkMode\":\"auto\",\"darkIntensity\":0.15,\"darkCustomColor\":\"#0a0a0a\",\"includeTitles\":true,\"brand\":{\"primary\":\"#4338ca\",\"accent\":\"#06b6d4\",\"background\":\"#f8fafc\",\"foreground\":\"#0f172a\"}}"
+      "theme": "{\"theme\":\"custom\",\"darkMode\":\"auto\",\"darkIntensity\":0.15,\"darkCustomColor\":\"#0a0a0a\",\"includeTitles\":true,\"brand\":{\"primary\":\"#4338ca\",\"accent\":\"#06b6d4\",\"background\":\"#f8fafc\",\"foreground\":\"#0f172a\"}}",
+      "requires": "erp"
     },
     "Module:control": {
       "name": "control",

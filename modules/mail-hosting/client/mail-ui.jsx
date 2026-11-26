@@ -7,7 +7,6 @@
 import { useEffect, useRef, useState } from 'react';
 import loopar from 'loopar';
 import { useActions, useDocument } from '@loopar/document';
-import { Button } from '@cn/components/ui/button';
 
 /** Promise-based server call: resolves the payload, rejects (after the toast) on error. */
 export function call(entity, action, { name, body, freeze = true } = {}) {
@@ -70,7 +69,8 @@ export function ask({ title, message, fields = [] }) {
 
 /**
  * App-bar buttons for record actions.
- * actions: [{ key, label, when?(data), variant? (string | (data) => string), run(name, data) }]
+ * actions: [{ key, label, icon?, group?, when?(data), variant? (string | (data) => string), run(name, data) }]
+ * variant 'default' = the record's primary action, 'destructive' = danger.
  * Buttons appear in the declared order.
  * A button shows only on a saved record and when `when` returns true.
  */
@@ -85,21 +85,24 @@ export function useRecordActions(actions) {
   // The app bar orders actions by key: the index keeps the declared order.
   useActions(Object.fromEntries(visible.map((a, i) => [
     `mail_${String(i).padStart(2, '0')}_${a.key}`,
-    <Button
-      key={a.key}
-      variant={(typeof a.variant === 'function' ? a.variant(data) : a.variant) || 'secondary'}
-      onClick={async (e) => {
-        e.preventDefault();
-        const D = ref.current;
-        try {
-          await a.run(D.name || D.data?.name, D.data || {});
-        } catch (err) {
-          if (err && !err.notify && err.message) console.warn('[mail]', err.message);
-        }
-      }}
-    >
-      {a.label}
-    </Button>,
+    (() => {
+      const variant = (typeof a.variant === 'function' ? a.variant(data) : a.variant) || 'secondary';
+      return {
+        label: a.label,
+        icon: a.icon,
+        group: a.group,
+        primary: variant === 'default',
+        danger: variant === 'destructive',
+        onClick: async () => {
+          const D = ref.current;
+          try {
+            await a.run(D.name || D.data?.name, D.data || {});
+          } catch (err) {
+            if (err && !err.notify && err.message) console.warn('[mail]', err.message);
+          }
+        },
+      };
+    })(),
   ])));
 
   return { Document, data };

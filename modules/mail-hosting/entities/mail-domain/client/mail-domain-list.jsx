@@ -1,7 +1,6 @@
 'use strict';
 
 import { ListLayout } from '@loopar/list';
-import { Button } from '@cn/components/ui/button';
 import { Download } from 'lucide-react';
 import { call, confirm } from '../../../client/mail-ui.jsx';
 
@@ -13,12 +12,7 @@ export default function MailDomainList() {
   };
 
   const actions = {
-    importFromMigadu: (
-      <Button key="importFromMigadu" onClick={importAll} size="sm" variant="outline">
-        <Download className="h-4 w-4 mr-1" />
-        Import from Migadu
-      </Button>
-    ),
+    importFromMigadu: { label: 'Import from Migadu', icon: Download, onClick: importAll },
   };
 
   return <ListLayout actions={actions} />;
