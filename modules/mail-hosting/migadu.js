@@ -98,6 +98,18 @@ export function createMigadu({ user, apiKey, fetch = globalThis.fetch, base = 'h
     updateMailbox: (domain, localPart, body) => request('PUT', `${d(domain)}/mailboxes/${enc(localPart)}`, body),
     deleteMailbox: (domain, localPart) => orNull(request('DELETE', `${d(domain)}/mailboxes/${enc(localPart)}`)),
 
+    // Identities (extra login/sender of a mailbox)
+    listIdentities: async (domain, mailbox) =>
+      listOf(await request('GET', `${d(domain)}/mailboxes/${enc(mailbox)}/identities`), 'identities'),
+    getIdentity: (domain, mailbox, localPart) =>
+      orNull(request('GET', `${d(domain)}/mailboxes/${enc(mailbox)}/identities/${enc(localPart)}`)),
+    createIdentity: (domain, mailbox, body) =>
+      request('POST', `${d(domain)}/mailboxes/${enc(mailbox)}/identities`, body),
+    updateIdentity: (domain, mailbox, localPart, body) =>
+      request('PUT', `${d(domain)}/mailboxes/${enc(mailbox)}/identities/${enc(localPart)}`, body),
+    deleteIdentity: (domain, mailbox, localPart) =>
+      orNull(request('DELETE', `${d(domain)}/mailboxes/${enc(mailbox)}/identities/${enc(localPart)}`)),
+
     // Aliases
     listAliases: async (domain) => listOf(await request('GET', `${d(domain)}/aliases`), 'address_aliases'),
     getAlias: (domain, localPart) => orNull(request('GET', `${d(domain)}/aliases/${enc(localPart)}`)),

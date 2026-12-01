@@ -4,9 +4,13 @@ import { BaseDocument, loopar, tenant } from 'loopar';
 import {
   DOMAIN, fail, truthy, normalizeDomain, ensureRemoteDomain, domainStatus, isFromRemote,
 } from '../../mail-service.js';
+import { emailConnect } from '../../email-connect.js';
 
 /** Maintained by the actions (readonly in the form). */
-const SYSTEM_FIELDS = ['status', 'activated_at', 'dns_configured_at', 'cloudflare_zone', 'last_checked', 'dns_report', 'check_report'];
+const SYSTEM_FIELDS = [
+  'status', 'activated_at', 'dns_configured_at', 'cloudflare_zone', 'last_checked', 'dns_report', 'check_report',
+  'email_status', 'email_sender', 'email_connected_at', 'email_report',
+];
 
 /**
  * A client domain hosted in Migadu. Creating it here creates it in Migadu
@@ -14,6 +18,9 @@ const SYSTEM_FIELDS = ['status', 'activated_at', 'dns_configured_at', 'cloudflar
  * domains: deleting the record only removes it from Loopar.
  */
 export default class MailDomain extends BaseDocument {
+  /** Workspace before this save (null = new record). */
+  #previousTenant = null;
+
   constructor(props) {
     super(props);
   }
@@ -39,8 +46,45 @@ export default class MailDomain extends BaseDocument {
     }
 
     if (isFromRemote(this)) return;
-    const row = await loopar.db.getRow(DOMAIN, this.__DOCUMENT_NAME__ || this.name, SYSTEM_FIELDS);
-    if (row) for (const f of SYSTEM_FIELDS) this[f] = row[f];
+    const row = await loopar.db.getRow(DOMAIN, this.__DOCUMENT_NAME__ || this.name, [...SYSTEM_FIELDS, 'tenant_name']);
+    if (row) {
+      for (const f of SYSTEM_FIELDS) this[f] = row[f];
+      this.#previousTenant = String(row.tenant_name || '').trim().toLowerCase();
+    }
+  }
+
+  /**
+   * Email Connect runs by itself: when the domain gets a workspace, changes
+   * workspace, or isn't connected yet. A connected domain is left alone on
+   * ordinary saves (its password is only rotated by running it again).
+   */
+  async afterSave() {
+    if (isFromRemote(this)) return;
+    const moved = this.#previousTenant && this.#previousTenant !== this.tenant_name;
+    if (moved) await this.#disconnect(this.#previousTenant);
+    if (!this.tenant_name) {
+      if (moved) await this.setSystem({ email_status: 'Not connected', email_sender: '', email_connected_at: '', email_report: '' });
+      return;
+    }
+    if (moved || this.email_status !== 'Connected') await this.connectEmail();
+  }
+
+  /** Runs Email Connect and records the outcome on this domain. */
+  async connectEmail({ sendTest = false } = {}) {
+    const res = await emailConnect(this, { sendTest });
+    await this.setSystem({
+      email_status: res.status,
+      email_sender: res.sender || this.email_sender || '',
+      email_connected_at: res.connectedAt || this.email_connected_at || '',
+      email_report: res.report,
+    });
+    return res;
+  }
+
+  /** The workspace no longer sends as this domain. */
+  async #disconnect(tenantName) {
+    if (!tenant.readTenant(tenantName)) return;
+    await tenant.saveTenant({ name: tenantName, mail: { senders: { [this.name]: null } } });
   }
 
   /**

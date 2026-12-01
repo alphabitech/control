@@ -89,6 +89,16 @@ export default function MailDomainForm() {
       variant: (d) => (nextStep(d) === 'check' ? 'default' : 'secondary'),
       run: (name) => call('Mail Domain', 'checkDomain', { name }),
     },
+    {
+      key: 'email_connect', label: 'Email Connect', when: (d) => !!d.tenant_name,
+      variant: (d) => (isActive(d) && d.email_status !== 'Connected' ? 'default' : 'secondary'),
+      run: async (name, d) => {
+        if (d.email_status === 'Connected') {
+          await confirm(`Reconnect ${name}? The sender's password is rotated and a test message is sent.`);
+        }
+        await call('Mail Domain', 'emailConnect', { name });
+      },
+    },
   ]);
   return <FormLayout slots={SLOTS} />;
 }

@@ -76,6 +76,9 @@ export async function settings() {
     default_mail_policy: doc?.default_mail_policy || '',
     webmail_url: doc?.webmail_url || DEFAULT_WEBMAIL_URL,
     default_mailbox_limit: Math.max(0, parseInt(doc?.default_mailbox_limit, 10) || 0),
+    // Email Connect: the send-only identity and the mailbox it belongs to.
+    sender_local_part: String(doc?.sender_local_part || '').trim().toLowerCase() || 'noreply',
+    mailbox_local_part: String(doc?.mailbox_local_part || '').trim().toLowerCase() || 'info',
   };
 }
 
