@@ -13,8 +13,8 @@
  *      never opens the client's mail.
  *   3. The credential is encrypted with the WORKSPACE's own secret key and
  *      written to sites/<tenant>/config.json (mail.senders[domain]). The
- *      workspace's core/email.js sends with it over the control plane's
- *      Email Settings (host, port, encryption, limits).
+ *      workspace's core/email.js sends with it over THIS control plane's
+ *      Email Settings (host, port, encryption, limits) — recorded as `source`.
  *   4. The SMTP login is verified; a real test message is sent only when
  *      asked for (or to the workspace's notification address while testing).
  *
@@ -176,7 +176,15 @@ export async function emailConnect(doc, { sendTest = false } = {}) {
       name: tenantName,
       mail: {
         senders: {
-          [domain]: { user, password: await tenant.encryptForTenant(tenantName, password), replyTo: parent, connectedAt },
+          [domain]: {
+            user,
+            password: await tenant.encryptForTenant(tenantName, password),
+            replyTo: parent,
+            connectedAt,
+            // This control plane: the workspace sends through ITS Email Settings
+            // (a server may have several control planes, with different servers).
+            source: loopar.tenantId,
+          },
         },
       },
     });
