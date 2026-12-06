@@ -4,7 +4,7 @@ import { BaseController, loopar } from 'loopar';
 import {
   fail, now, targetDoc, configureDns, checkAndActivate, importAll, DOMAIN,
 } from '../../mail-service.js';
-import { startJob, getJob, canSeeJob, publicJob, jobLog, jobProgress, jobStep } from 'loopar/core/jobs/jobs.js';
+import { startJob, getJob, canSeeJob, publicJob, jobLog, jobProgress, jobStep } from 'loopar/core/jobs/jobs';
 
 export default class MailDomainController extends BaseController {
   static postOnlyActions = ['previewDns', 'configureDns', 'checkDomain', 'importAll', 'emailConnect', 'emailConnectAll'];

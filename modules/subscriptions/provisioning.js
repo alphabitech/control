@@ -1,8 +1,8 @@
 'use strict';
 
 import { loopar, tenant, Op } from 'loopar';
-import { corePort } from 'loopar/core/config/core-config.js';
-import { installTenant } from 'loopar/bin/tenant/tenant-ops.js';
+import { corePort } from 'loopar/core/config/core-config';
+import { installTenant } from 'loopar/bin/tenant/tenant-ops';
 import fs from 'fs';
 import path from 'pathe';
 import crypto from 'node:crypto';
