@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "loopar";
 import { splitAddress, mailboxValues, aliasValues } from "../modules/mail-hosting/mail-service.js";
-import { matchRecords } from "../../../packages/loopar/core/document/base-document.js";
+import { matchRecords } from "../../../packages/loopar/core/document/base-document.ts";
 
 test("address: local part and domain, lowercased; anything else is not an address", () => {
   assert.deepEqual(splitAddress(" Ana@Client.com "), { localPart: "ana", domain: "client.com" });

@@ -5,7 +5,7 @@
  *
  * Everything a customer sees or changes is resolved from the logged-in user
  * through the core portal identity (User → Customer Contact → Customer, see
- * loopar/core/auth/portal-scope.js); nothing here trusts a customer name
+ * loopar/core/auth/portal-scope.ts); nothing here trusts a customer name
  * sent by the client.
  *
  *   Billing   → Stripe is the source of truth (subscriptions are read live).

@@ -20,7 +20,7 @@ async function getTenantDoc(tenantName) {
  * Stripe webhook receiver — public, unauthenticated: POST /stripe-webhook/receive
  *
  * Verifies the Stripe signature against the raw request body (stashed on
- * req.rawBody by the express.json `verify` hook in core/server/server.js),
+ * req.rawBody by the express.json `verify` hook in core/server/server.ts),
  * stores the event for idempotency, and dispatches to a per-event handler.
  * Responds 200 once the event is recorded; handler errors are logged but
  * never bubble out, so Stripe doesn't retry an event we already accepted.
