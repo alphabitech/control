@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type PortalLink from "./portal-link.ts";
-
-declare global { interface LooparDocuments { "Portal Link": PortalLink } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   id: null,
   name: "Portal Link",
@@ -31,7 +26,6 @@ export default defineEntity({
                 label: "Token",
                 key: "name",
                 id: "name",
-                type: "text",
                 required: 1,
                 unique: 1,
                 in_list_view: 1,

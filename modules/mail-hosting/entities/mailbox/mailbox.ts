@@ -24,6 +24,7 @@ const flag = (v?) => (truthy(v) ? 1 : 0);
  * mailbox and its mail for good is done in Migadu's panel.
  */
 export default interface Mailbox extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Mailbox> {} }
 
 export default class Mailbox extends BaseDocument {
   #remote = null;

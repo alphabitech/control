@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type MailPolicy from "./mail-policy.ts";
-
-declare global { interface LooparDocuments { "Mail Policy": MailPolicy } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   name: "Mail Policy",
   module: "mail-hosting",
@@ -39,7 +34,6 @@ export default defineEntity({
               data: {
                 name: "name",
                 label: "Policy name",
-                type: "VARCHAR",
                 required: 1,
                 unique: 1,
                 in_list_view: 1,

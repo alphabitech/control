@@ -10,6 +10,7 @@ import type definition from './mail-policy.def.ts';
  * DNS. Configure DNS turns the domain's policy into records.
  */
 export default interface MailPolicy extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], MailPolicy> {} }
 
 export default class MailPolicy extends BaseDocument {
   constructor(props) {

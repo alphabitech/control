@@ -19,6 +19,7 @@ const SYSTEM_FIELDS = [
  * domains: deleting the record only removes it from Loopar.
  */
 export default interface MailDomain extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], MailDomain> {} }
 
 export default class MailDomain extends BaseDocument {
   /** Workspace before this save (null = new record). */

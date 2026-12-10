@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type MailHostingSettings from "./mail-hosting-settings.ts";
-
-declare global { interface LooparDocuments { "Mail Hosting Settings": MailHostingSettings } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   name: "Mail Hosting Settings",
   module: "mail-hosting",

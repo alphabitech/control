@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type CloudSettings from "./cloud-settings.ts";
-
-declare global { interface LooparDocuments { "Cloud Settings": CloudSettings } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   name: "Cloud Settings",
   module: "subscriptions",
@@ -59,10 +54,10 @@ export default defineEntity({
                   data: {
                     name: "deletion_grace_days",
                     label: "Days before deleting",
-                    type: "number",
                     default_value: 5,
                     required: 1,
                     description: "A canceled workspace is stopped at once and deleted for good this many days after the cancellation. Changing it applies to every canceled workspace not deleted yet.",
+                    format: "int",
                   },
                 },
               ],

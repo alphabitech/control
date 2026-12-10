@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type Subscription from "./subscription.ts";
-
-declare global { interface LooparDocuments { "Subscription": Subscription } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   name: "Subscription",
   module: "subscriptions",
@@ -40,7 +35,6 @@ export default defineEntity({
                 unique: 1,
                 write_policy: "create_only",
                 searchable: 1,
-                type: "VARCHAR",
                 set_only_time: 1,
               },
             },
@@ -76,7 +70,6 @@ export default defineEntity({
               data: {
                 name: "plan_name",
                 label: "Plan",
-                type: "text",
                 in_list_view: 1,
                 description: "Denormalized plan name from Stripe (for display).",
               },
@@ -122,7 +115,7 @@ unpaid`,
             {
               node: "current_period_end",
               element: INPUT,
-              data: { name: "current_period_end", label: "Current Period End", type: "text" },
+              data: { name: "current_period_end", label: "Current Period End" },
             },
           ],
         },
@@ -141,7 +134,7 @@ unpaid`,
             {
               node: "tenant_name",
               element: INPUT,
-              data: { name: "tenant_name", label: "Tenant Name", type: "text", in_list_view: 1, searchable: 1 },
+              data: { name: "tenant_name", label: "Tenant Name", in_list_view: 1, searchable: 1 },
             },
             {
               node: "template",
@@ -149,7 +142,6 @@ unpaid`,
               data: {
                 name: "template",
                 label: "Website Template",
-                type: "text",
                 description: "Template app the workspace site is created from (Site Template), if any.",
               },
             },
@@ -200,7 +192,6 @@ unpaid`,
               data: {
                 name: "provisioning_step",
                 label: "Provisioning Step",
-                type: "text",
                 description: "Last reported step (allocating / saving / caddy / pm2 / ready).",
               },
             },
@@ -224,7 +215,6 @@ unpaid`,
               data: {
                 name: "stripe_price_id",
                 label: "Stripe Price ID",
-                type: "text",
                 in_list_view: 1,
                 description: "Stripe Price id this Subscription was created against.",
               },
@@ -239,7 +229,7 @@ unpaid`,
             {
               node: "stripe_subscription_id",
               element: INPUT,
-              data: { name: "stripe_subscription_id", label: "Stripe Subscription ID", type: "text", in_list_view: 1 },
+              data: { name: "stripe_subscription_id", label: "Stripe Subscription ID", in_list_view: 1 },
             },
           ],
         },

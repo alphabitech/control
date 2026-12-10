@@ -6,6 +6,7 @@ import type definition from './mail-hosting-settings.def.ts';
 
 /** Credentials for Migadu and Cloudflare, the default mail policy and portal options. */
 export default interface MailHostingSettings extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], MailHostingSettings> {} }
 
 export default class MailHostingSettings extends BaseDocument {
   constructor(props) {

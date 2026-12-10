@@ -10,6 +10,7 @@ import type definition from './site-template.def.ts';
  * chosen template as `template` metadata so provisioning can install it.
  */
 export default interface SiteTemplate extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], SiteTemplate> {} }
 
 export default class SiteTemplate extends BaseDocument {
     constructor(props){

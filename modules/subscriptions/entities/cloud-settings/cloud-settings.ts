@@ -5,6 +5,7 @@ import type definition from './cloud-settings.def.ts';
 
 /** Defaults of Loopar Cloud: what happens to a workspace after it is canceled. */
 export default interface CloudSettings extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], CloudSettings> {} }
 
 export default class CloudSettings extends BaseDocument {
   constructor(props) {

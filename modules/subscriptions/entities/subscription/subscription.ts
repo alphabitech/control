@@ -5,6 +5,7 @@ import { syncSubscriptions } from '../../subscription-sync.ts';
 import type definition from './subscription.def.ts';
 
 export default interface Subscription extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Subscription> {} }
 
 export default class Subscription extends BaseDocument {
   constructor(props) {

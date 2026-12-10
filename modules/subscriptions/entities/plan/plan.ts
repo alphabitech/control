@@ -42,6 +42,7 @@ const priceData = (price?) => ({ unit_amount: price.unit_amount, currency: price
  *    "test:<id>" and never offered to customers.
  */
 export default interface Plan extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Plan> {} }
 
 export default class Plan extends BaseDocument {
   #product = null;

@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type WebhookEvent from "./webhook-event.ts";
-
-declare global { interface LooparDocuments { "Webhook Event": WebhookEvent } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   name: "Webhook Event",
   module: "subscriptions",
@@ -30,7 +25,6 @@ export default defineEntity({
               data: {
                 name: "name",
                 label: "Name",
-                type: "VARCHAR",
                 required: 1,
                 unique: 1,
                 in_list_view: 1,
@@ -58,7 +52,6 @@ export default defineEntity({
               data: {
                 name: "stripe_event_id",
                 label: "Stripe Event ID",
-                type: "text",
                 required: 1,
                 unique: 1,
                 in_list_view: 1,
@@ -75,7 +68,7 @@ export default defineEntity({
             {
               node: "type",
               element: INPUT,
-              data: { name: "type", label: "Type", type: "text", in_list_view: 1, searchable: 1 },
+              data: { name: "type", label: "Type", in_list_view: 1, searchable: 1 },
             },
           ],
         },
@@ -110,11 +103,7 @@ failed`,
           element: COL,
           data: {},
           elements: [
-            {
-              node: "processed_at",
-              element: INPUT,
-              data: { name: "processed_at", label: "Processed At", type: "text" },
-            },
+            { node: "processed_at", element: INPUT, data: { name: "processed_at", label: "Processed At" } },
           ],
         },
       ],

@@ -1,9 +1,4 @@
-// The entity's definition, written by the Loopar designer. Loopar runs the
-// definition below; what comes before it is types only.
-import type ClaimToken from "./claim-token.ts";
-
-declare global { interface LooparDocuments { "Claim Token": ClaimToken } }
-
+// The entity's definition, written by the Loopar designer.
 export default defineEntity({
   id: null,
   name: "Claim Token",
@@ -31,7 +26,6 @@ export default defineEntity({
                 label: "JTI",
                 key: "name",
                 id: "name",
-                type: "text",
                 required: 1,
                 unique: 1,
                 in_list_view: 1,
@@ -93,7 +87,6 @@ export default defineEntity({
                 label: "Tenant",
                 key: "tenant_name",
                 id: "tenant_name",
-                type: "text",
                 in_list_view: 1,
                 searchable: 1,
               },
@@ -174,13 +167,7 @@ revoked`,
           elements: [
             {
               element: INPUT,
-              data: {
-                name: "claimed_from_ip",
-                label: "Claimed From IP",
-                key: "claimed_from_ip",
-                id: "claimed_from_ip",
-                type: "text",
-              },
+              data: { name: "claimed_from_ip", label: "Claimed From IP", key: "claimed_from_ip", id: "claimed_from_ip" },
             },
           ],
         },

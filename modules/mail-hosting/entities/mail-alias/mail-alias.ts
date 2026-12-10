@@ -18,6 +18,7 @@ export function parseDestinations(text?) {
  * Listing, opening, saving and deleting talk to Migadu directly.
  */
 export default interface MailAlias extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], MailAlias> {} }
 
 export default class MailAlias extends BaseDocument {
   #remote = null;
